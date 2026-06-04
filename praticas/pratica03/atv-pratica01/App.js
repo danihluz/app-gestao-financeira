@@ -9,6 +9,7 @@ import GerenciarDespesa from './screens/GerenciarDespesa';
 import DespesaRecentes from './screens/DespesaRecentes';
 import TodasDespesas from './screens/TodasDespesas';
 import IconButton from './components/IconButton';
+import { CATEGORIAS_INICIAIS } from './data/categorias';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -16,7 +17,7 @@ const Stack = createNativeStackNavigator();
 const TRANSACOES_INICIAIS = [
   {
     id: '1',
-    descricao: 'Conta de luz',
+    descricao: 'Conta de Luz',
     valor: 100.99,
     data: new Date(),
     tipo: 'despesa',
@@ -77,8 +78,8 @@ function BottonTabScreen({ route, transacoes, onExcluirTransacao }) {
         {(props) => (
           <TodasDespesas
             {...props}
-              transacoes={transacoes}
-              onExcluirTransacao={onExcluirTransacao}
+            transacoes={transacoes}
+            onExcluirTransacao={onExcluirTransacao}
           />
         )}
       </Tab.Screen>
@@ -88,8 +89,9 @@ function BottonTabScreen({ route, transacoes, onExcluirTransacao }) {
 
 export default function App() {
   const [transacoes, setTransacoes] = useState(TRANSACOES_INICIAIS);
+  const [categorias, setCategorias] = useState(CATEGORIAS_INICIAIS);
 
-    function salvarTransacaoHandler(transacao) {
+  function salvarTransacaoHandler(transacao) {
     if (transacao.id) {
       setTransacoes((transacoesAtuais) =>
         transacoesAtuais.map((item) =>
@@ -113,6 +115,26 @@ export default function App() {
     );
   }
 
+  function adicionarCategoriaHandler(novaCategoria) {
+    const categoriaFormatada = novaCategoria.trim();
+
+    if (!categoriaFormatada) {
+      return;
+    }
+
+    const categoriaExiste = categorias.some(
+      (categoria) =>
+        categoria.toLowerCase() === categoriaFormatada.toLowerCase()
+    );
+
+    if (!categoriaExiste) {
+      setCategorias((categoriasAtuais) => [
+        ...categoriasAtuais,
+        categoriaFormatada,
+      ]);
+    }
+  }
+
   return (
     <NavigationContainer>
       <Stack.Navigator initialRouteName="Login">
@@ -130,7 +152,7 @@ export default function App() {
             <BottonTabScreen
               {...props}
               transacoes={transacoes}
-             onExcluirTransacao={excluirTransacaoHandler}
+              onExcluirTransacao={excluirTransacaoHandler}
             />
           )}
         </Stack.Screen>
@@ -147,6 +169,8 @@ export default function App() {
             <GerenciarDespesa
               {...props}
               onSalvarTransacao={salvarTransacaoHandler}
+              categorias={categorias}
+              onAdicionarCategoria={adicionarCategoriaHandler}
             />
           )}
         </Stack.Screen>

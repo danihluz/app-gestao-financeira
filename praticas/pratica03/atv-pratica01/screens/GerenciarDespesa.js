@@ -1,8 +1,22 @@
-import { View, Text, TextInput, StyleSheet, Pressable, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  Pressable,
+  Alert,
+  ScrollView,
+} from 'react-native';
 import React, { useState } from 'react';
 import DateTimePicker from '@react-native-community/datetimepicker';
 
-function GerenciarDespesa({ navigation, route, onSalvarTransacao }) {
+function GerenciarDespesa({
+  navigation,
+  route,
+  onSalvarTransacao,
+  categorias = [],
+  onAdicionarCategoria,
+}) {
   const despesaEditando = route.params?.despesa;
 
   const [data, setData] = useState(despesaEditando?.data || new Date());
@@ -46,12 +60,16 @@ function GerenciarDespesa({ navigation, route, onSalvarTransacao }) {
       return;
     }
 
+    if (onAdicionarCategoria) {
+      onAdicionarCategoria(categoria);
+    }
+
     onSalvarTransacao({
       id: despesaEditando?.id,
       descricao,
       valor: Number(valor),
       data,
-      categoria,
+      categoria: categoria.trim(),
       tipo,
     });
 
@@ -135,6 +153,32 @@ function GerenciarDespesa({ navigation, route, onSalvarTransacao }) {
         />
       </View>
 
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.categoriasContainer}
+      >
+        {categorias.map((item) => (
+          <Pressable
+            key={item}
+            style={[
+              styles.categoriaBotao,
+              categoria === item && styles.categoriaSelecionada,
+            ]}
+            onPress={() => setCategoria(item)}
+          >
+            <Text
+              style={[
+                styles.categoriaTexto,
+                categoria === item && styles.categoriaTextoSelecionada,
+              ]}
+            >
+              {item}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
       <View style={styles.inputContainer}>
         <Text style={styles.label}>Data</Text>
 
@@ -203,6 +247,27 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
     padding: 10,
     borderRadius: 8,
+  },
+  categoriasContainer: {
+    marginHorizontal: 4,
+    marginBottom: 12,
+  },
+  categoriaBotao: {
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    backgroundColor: '#e5e7eb',
+    borderRadius: 20,
+    marginRight: 8,
+  },
+  categoriaSelecionada: {
+    backgroundColor: '#2563eb',
+  },
+  categoriaTexto: {
+    color: '#1f2937',
+    fontWeight: '600',
+  },
+  categoriaTextoSelecionada: {
+    color: '#ffffff',
   },
   botaoSalvar: {
     marginTop: 24,
