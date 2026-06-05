@@ -43,5 +43,14 @@
     "background": "#FBCFE8",
     "isIncome": false,
     "isDefault": true
+  },
+  {
+    "id": "860e6edb-aef5-42a6-8432-c5a6cfa70a23",
+    "name": "presentes",
+    "displayName": "Presentes",
+    "icon": "pricetag",
+    "background": "#E5E7EB",
+    "isIncome": false,
+    "isDefault": false
   }
 ]

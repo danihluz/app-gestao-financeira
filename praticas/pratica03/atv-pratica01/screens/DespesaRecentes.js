@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 
-import DespesaSaida from '../components/despesa/DespesaSaida';
 import FiltroMesAno from '../components/FiltroMesAno';
 import GraficoResumo from '../components/GraficoResumo';
+import DespesaSumario from '../components/despesa/DespesaSumario';
 
 function DespesaRecentes({ usuario, transacoes }) {
   const hoje = new Date();
@@ -37,7 +37,11 @@ function DespesaRecentes({ usuario, transacoes }) {
   });
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.contentContainer}
+      showsVerticalScrollIndicator={false}
+    >
       <Text style={styles.boasVindas}>Olá, {usuario}!</Text>
       <Text style={styles.subtitulo}>Bem-vindo à sua gestão financeira.</Text>
 
@@ -50,11 +54,11 @@ function DespesaRecentes({ usuario, transacoes }) {
 
       <GraficoResumo dados={transacoesFiltradas} />
 
-      <DespesaSaida
+      <DespesaSumario
         despesas={transacoesFiltradas}
         periodo="Resumo do mês"
       />
-    </View>
+    </ScrollView>
   );
 }
 
@@ -64,11 +68,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  contentContainer: {
+    paddingBottom: 24,
+  },
   boasVindas: {
     fontSize: 22,
     fontWeight: 'bold',
     marginTop: 16,
     marginHorizontal: 16,
+    color: '#111827',
   },
   subtitulo: {
     fontSize: 14,

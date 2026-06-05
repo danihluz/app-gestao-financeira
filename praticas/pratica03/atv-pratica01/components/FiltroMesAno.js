@@ -1,4 +1,5 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 const MESES = [
   'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
@@ -9,16 +10,18 @@ function FiltroMesAno({ mes, ano, onMesAnterior, onMesProximo }) {
   return (
     <View style={styles.container}>
       <Pressable style={styles.botao} onPress={onMesAnterior}>
-        <Text style={styles.botaoTexto}>‹</Text>
+        <Ionicons name="chevron-back" size={22} color="#ffffff" />
       </Pressable>
 
       <View style={styles.periodo}>
-        <Text style={styles.mes}>{MESES[mes]}</Text>
-        <Text style={styles.ano}>{ano}</Text>
+        <Text style={styles.label}>Período</Text>
+        <Text style={styles.mesAno}>
+          {MESES[mes]} {ano}
+        </Text>
       </View>
 
       <Pressable style={styles.botao} onPress={onMesProximo}>
-        <Text style={styles.botaoTexto}>›</Text>
+        <Ionicons name="chevron-forward" size={22} color="#ffffff" />
       </Pressable>
     </View>
   );
@@ -28,38 +31,37 @@ export default FiltroMesAno;
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: 8,
-    marginTop: 10,
+    marginHorizontal: 12,
+    marginTop: 12,
     marginBottom: 8,
-    padding: 10,
-    backgroundColor: '#e5e7eb',
-    borderRadius: 8,
+    padding: 14,
+    backgroundColor: '#ffffff',
+    borderRadius: 18,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
   },
   botao: {
     backgroundColor: '#2563eb',
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  botaoTexto: {
-    color: 'white',
-    fontSize: 24,
-    fontWeight: 'bold',
   },
   periodo: {
     alignItems: 'center',
   },
-  mes: {
-    fontSize: 18,
-    fontWeight: 'bold',
+  label: {
+    fontSize: 12,
+    color: '#6b7280',
+    marginBottom: 2,
   },
-  ano: {
-    fontSize: 13,
-    color: '#4b5563',
+  mesAno: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#112722',
   },
 });

@@ -25,7 +25,6 @@ function GerenciarDespesa({
   );
   const [descricao, setDescricao] = useState(despesaEditando?.descricao || '');
   const [categoria, setCategoria] = useState(despesaEditando?.categoria || '');
-  const [tipo, setTipo] = useState(despesaEditando?.tipo || 'despesa');
 
   const [showPicker, setShowPicker] = useState(false);
 
@@ -43,6 +42,12 @@ function GerenciarDespesa({
       setValor(cleanText);
     }
   };
+
+  function definirTipoPelaCategoria(nomeCategoria) {
+    return nomeCategoria.trim().toLowerCase() === 'receita'
+      ? 'receita'
+      : 'despesa';
+  }
 
   function salvarHandler() {
     if (!descricao.trim()) {
@@ -64,13 +69,16 @@ function GerenciarDespesa({
       onAdicionarCategoria(categoria);
     }
 
+    const categoriaFormatada = categoria.trim();
+    const tipoCalculado = definirTipoPelaCategoria(categoriaFormatada);
+
     onSalvarTransacao({
       id: despesaEditando?.id,
-      descricao,
+      descricao: descricao.trim(),
       valor: Number(valor),
       data,
-      categoria: categoria.trim(),
-      tipo,
+      categoria: categoriaFormatada,
+      tipo: tipoCalculado,
     });
 
     Alert.alert(
@@ -85,41 +93,9 @@ function GerenciarDespesa({
 
   return (
     <View style={styles.container}>
-      <View style={styles.tipoContainer}>
-        <Pressable
-          style={[
-            styles.tipoBotao,
-            tipo === 'despesa' && styles.tipoSelecionado,
-          ]}
-          onPress={() => setTipo('despesa')}
-        >
-          <Text
-            style={[
-              styles.tipoTexto,
-              tipo === 'despesa' && styles.tipoTextoSelecionado,
-            ]}
-          >
-            Despesa
-          </Text>
-        </Pressable>
-
-        <Pressable
-          style={[
-            styles.tipoBotao,
-            tipo === 'receita' && styles.tipoSelecionado,
-          ]}
-          onPress={() => setTipo('receita')}
-        >
-          <Text
-            style={[
-              styles.tipoTexto,
-              tipo === 'receita' && styles.tipoTextoSelecionado,
-            ]}
-          >
-            Receita
-          </Text>
-        </Pressable>
-      </View>
+      <Text style={styles.descricaoTopo}>
+        Preencha os dados da transação e escolha uma categoria.
+      </Text>
 
       <View style={styles.inputContainer}>
         <Text style={styles.label}>Descrição</Text>
@@ -129,6 +105,7 @@ function GerenciarDespesa({
           value={descricao}
           onChangeText={setDescricao}
           placeholder="Ex: mercado, salário, transporte"
+          placeholderTextColor="#6b7280"
         />
       </View>
 
@@ -140,6 +117,7 @@ function GerenciarDespesa({
           value={valor}
           onChangeText={handleChangeValor}
           placeholder="Ex: 100.50"
+          placeholderTextColor="#6b7280"
         />
       </View>
 
@@ -150,6 +128,7 @@ function GerenciarDespesa({
           value={categoria}
           onChangeText={setCategoria}
           placeholder="Ex: Alimentação, Moradia, Saúde"
+          placeholderTextColor="#6b7280"
         />
       </View>
 
@@ -157,6 +136,7 @@ function GerenciarDespesa({
         horizontal
         showsHorizontalScrollIndicator={false}
         style={styles.categoriasContainer}
+        contentContainerStyle={styles.categoriasContent}
       >
         {categorias.map((item) => (
           <Pressable
@@ -183,7 +163,7 @@ function GerenciarDespesa({
         <Text style={styles.label}>Data</Text>
 
         <Pressable onPress={() => setShowPicker(true)} style={styles.input}>
-          <Text>{data.toLocaleDateString('pt-BR')}</Text>
+          <Text style={styles.dataTexto}>{data.toLocaleDateString('pt-BR')}</Text>
         </Pressable>
 
         {showPicker && (
@@ -201,6 +181,11 @@ function GerenciarDespesa({
           {despesaEditando ? 'Atualizar transação' : 'Salvar transação'}
         </Text>
       </Pressable>
+
+      <Text style={styles.observacao}>
+        Transações na categoria Receita entram como entrada. As demais categorias
+        entram como despesa.
+      </Text>
     </View>
   );
 }
@@ -212,52 +197,52 @@ const styles = StyleSheet.create({
     flex: 1,
     margin: 20,
   },
-  tipoContainer: {
-    flexDirection: 'row',
-    marginBottom: 20,
-  },
-  tipoBotao: {
-    flex: 1,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#2563eb',
-    alignItems: 'center',
-  },
-  tipoSelecionado: {
-    backgroundColor: '#2563eb',
-  },
-  tipoTexto: {
-    color: '#2563eb',
-    fontWeight: 'bold',
-  },
-  tipoTextoSelecionado: {
-    color: 'white',
+  descricaoTopo: {
+    fontSize: 14,
+    color: '#6b7280',
+    marginBottom: 18,
+    lineHeight: 20,
   },
   inputContainer: {
     marginHorizontal: 4,
     marginVertical: 10,
   },
   label: {
-    fontSize: 12,
-    marginBottom: 4,
+    fontSize: 13,
+    marginBottom: 6,
     fontWeight: 'bold',
+    color: '#111827',
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ccc',
-    padding: 10,
-    borderRadius: 8,
+    borderColor: '#d1d5db',
+    padding: 12,
+    borderRadius: 12,
+    color: '#111827',
+    backgroundColor: '#ffffff',
+    fontSize: 15,
+  },
+  dataTexto: {
+    color: '#111827',
+    fontSize: 15,
   },
   categoriasContainer: {
     marginHorizontal: 4,
-    marginBottom: 12,
+    marginBottom: 18,
+    maxHeight: 44,
+  },
+  categoriasContent: {
+    alignItems: 'center',
+    paddingVertical: 2,
   },
   categoriaBotao: {
     paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     backgroundColor: '#e5e7eb',
     borderRadius: 20,
     marginRight: 8,
+    height: 38,
+    justifyContent: 'center',
   },
   categoriaSelecionada: {
     backgroundColor: '#2563eb',
@@ -272,13 +257,20 @@ const styles = StyleSheet.create({
   botaoSalvar: {
     marginTop: 24,
     backgroundColor: '#2563eb',
-    padding: 14,
-    borderRadius: 10,
+    padding: 15,
+    borderRadius: 12,
     alignItems: 'center',
   },
   botaoTexto: {
     color: 'white',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  observacao: {
+    marginTop: 14,
+    color: '#6b7280',
+    fontSize: 12,
+    textAlign: 'center',
+    lineHeight: 17,
   },
 });

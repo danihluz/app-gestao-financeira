@@ -1,1 +1,42 @@
-[]
+[
+  {
+    "id": "9b85bd5b-7713-4a7f-a712-f1bf0489f44a",
+    "description": "Mercado",
+    "value": 1500,
+    "date": "2026-06-05",
+    "categoryId": "aac7ad39-9ba4-444c-b66f-f027e50736dd",
+    "createdAt": "2026-06-05T20:47:21.883Z"
+  },
+  {
+    "id": "a01bb2e7-f391-4473-a33e-7ba186b3e4a7",
+    "description": "Salário",
+    "value": 3000,
+    "date": "2026-06-05",
+    "categoryId": "070ad957-ed14-480b-b315-5945ace12b8c",
+    "createdAt": "2026-06-05T20:47:51.785Z"
+  },
+  {
+    "id": "cacbeb47-d1c9-4503-9b33-8febb0ff5c8c",
+    "description": "Gasolina",
+    "value": 150,
+    "date": "2026-06-05",
+    "categoryId": "57a4f132-5e82-4f6f-8bd8-1e23745da95d",
+    "createdAt": "2026-06-05T20:49:53.347Z"
+  },
+  {
+    "id": "4c137be0-cfb9-48d8-81c8-d0275472dec0",
+    "description": "Festa Junina Clubex",
+    "value": 100,
+    "date": "2026-06-05",
+    "categoryId": "e18325f1-0be7-4fa3-919e-a108c8df6c4e",
+    "createdAt": "2026-06-05T21:09:28.683Z"
+  },
+  {
+    "id": "3e775e8a-c200-450f-937d-eaed0662e614",
+    "description": "Presente Moms",
+    "value": 40,
+    "date": "2026-06-05",
+    "categoryId": "860e6edb-aef5-42a6-8432-c5a6cfa70a23",
+    "createdAt": "2026-06-05T21:12:53.688Z"
+  }
+]
