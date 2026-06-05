@@ -1,0 +1,47 @@
+[
+  {
+    "id": "070ad957-ed14-480b-b315-5945ace12b8c",
+    "name": "income",
+    "displayName": "Receita",
+    "icon": "trending-up",
+    "background": "#CFFAFE",
+    "isIncome": true,
+    "isDefault": true
+  },
+  {
+    "id": "aac7ad39-9ba4-444c-b66f-f027e50736dd",
+    "name": "food",
+    "displayName": "Alimentação",
+    "icon": "fast-food",
+    "background": "#FED7AA",
+    "isIncome": false,
+    "isDefault": true
+  },
+  {
+    "id": "57a4f132-5e82-4f6f-8bd8-1e23745da95d",
+    "name": "transport",
+    "displayName": "Transporte",
+    "icon": "car",
+    "background": "#DBEAFE",
+    "isIncome": false,
+    "isDefault": true
+  },
+  {
+    "id": "54676365-1a08-4dd5-a025-6effab61e4f7",
+    "name": "home",
+    "displayName": "Moradia",
+    "icon": "home",
+    "background": "#E9D5FF",
+    "isIncome": false,
+    "isDefault": true
+  },
+  {
+    "id": "e18325f1-0be7-4fa3-919e-a108c8df6c4e",
+    "name": "leisure",
+    "displayName": "Lazer",
+    "icon": "game-controller",
+    "background": "#FBCFE8",
+    "isIncome": false,
+    "isDefault": true
+  }
+]

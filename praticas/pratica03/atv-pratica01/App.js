@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Alert } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
@@ -9,29 +10,43 @@ import GerenciarDespesa from './screens/GerenciarDespesa';
 import DespesaRecentes from './screens/DespesaRecentes';
 import TodasDespesas from './screens/TodasDespesas';
 import IconButton from './components/IconButton';
-import { CATEGORIAS_INICIAIS } from './data/categorias';
+
+import {
+  listarCategorias,
+  listarTransacoes,
+  criarCategoria,
+  criarTransacao,
+  atualizarTransacao,
+  excluirTransacao,
+} from './services/api';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
-const TRANSACOES_INICIAIS = [
-  {
-    id: '1',
-    descricao: 'Conta de Luz',
-    valor: 100.99,
-    data: new Date(),
-    tipo: 'despesa',
-    categoria: 'Moradia',
-  },
-  {
-    id: '2',
-    descricao: 'Salário',
-    valor: 3500.5,
-    data: new Date(),
-    tipo: 'receita',
-    categoria: 'Renda',
-  },
-];
+function converterTransacaoApi(transacao) {
+  return {
+    id: transacao.id,
+    descricao: transacao.description,
+    valor: transacao.value,
+    data: new Date(transacao.date),
+    tipo: transacao.category?.isIncome ? 'receita' : 'despesa',
+    categoria: transacao.category?.displayName || 'Sem categoria',
+    categoryId: transacao.categoryId,
+  };
+}
+
+function formatarDataParaApi(data) {
+  return data.toISOString().split('T')[0];
+}
+
+function criarNomeCategoria(nome) {
+  return nome
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, '-');
+}
 
 function BottonTabScreen({ route, transacoes, onExcluirTransacao }) {
   const usuario = route.params?.usuario || 'Usuário';
@@ -88,31 +103,85 @@ function BottonTabScreen({ route, transacoes, onExcluirTransacao }) {
 }
 
 export default function App() {
-  const [transacoes, setTransacoes] = useState(TRANSACOES_INICIAIS);
-  const [categorias, setCategorias] = useState(CATEGORIAS_INICIAIS);
+  const [transacoes, setTransacoes] = useState([]);
+  const [categorias, setCategorias] = useState([]);
 
-  function salvarTransacaoHandler(transacao) {
-    if (transacao.id) {
-      setTransacoes((transacoesAtuais) =>
-        transacoesAtuais.map((item) =>
-          item.id === transacao.id ? transacao : item
-        )
+  async function carregarDados() {
+    try {
+      const categoriasApi = await listarCategorias();
+      const transacoesApi = await listarTransacoes();
+
+      setCategorias(categoriasApi);
+      setTransacoes(transacoesApi.map(converterTransacaoApi));
+    } catch (error) {
+      Alert.alert(
+        'Erro',
+        'Não foi possível carregar os dados da API. Verifique se o backend está rodando.'
       );
-    } else {
-      setTransacoes((transacoesAtuais) => [
-        ...transacoesAtuais,
-        {
-          ...transacao,
-          id: new Date().toString(),
-        },
-      ]);
     }
   }
 
-  function excluirTransacaoHandler(id) {
-    setTransacoes((transacoesAtuais) =>
-      transacoesAtuais.filter((transacao) => transacao.id !== id)
+  useEffect(() => {
+    carregarDados();
+  }, []);
+
+  async function obterOuCriarCategoria(nomeCategoria, tipo) {
+    const categoriaExistente = categorias.find(
+      (categoria) =>
+        categoria.displayName.toLowerCase() ===
+        nomeCategoria.trim().toLowerCase()
     );
+
+    if (categoriaExistente) {
+      return categoriaExistente;
+    }
+
+    const novaCategoria = await criarCategoria({
+      name: criarNomeCategoria(nomeCategoria),
+      displayName: nomeCategoria.trim(),
+      icon: tipo === 'receita' ? 'trending-up' : 'pricetag',
+      background: tipo === 'receita' ? '#CFFAFE' : '#E5E7EB',
+      isIncome: tipo === 'receita',
+    });
+
+    setCategorias((categoriasAtuais) => [...categoriasAtuais, novaCategoria]);
+
+    return novaCategoria;
+  }
+
+  async function salvarTransacaoHandler(transacao) {
+    try {
+      const categoria = await obterOuCriarCategoria(
+        transacao.categoria,
+        transacao.tipo
+      );
+
+      const transacaoParaApi = {
+        description: transacao.descricao,
+        value: transacao.valor,
+        date: formatarDataParaApi(transacao.data),
+        categoryId: categoria.id,
+      };
+
+      if (transacao.id) {
+        await atualizarTransacao(transacao.id, transacaoParaApi);
+      } else {
+        await criarTransacao(transacaoParaApi);
+      }
+
+      await carregarDados();
+    } catch (error) {
+      Alert.alert('Erro', 'Não foi possível salvar a transação.');
+    }
+  }
+
+  async function excluirTransacaoHandler(id) {
+    try {
+      await excluirTransacao(id);
+      await carregarDados();
+    } catch (error) {
+      Alert.alert('Erro', 'Não foi possível excluir a transação.');
+    }
   }
 
   function adicionarCategoriaHandler(novaCategoria) {
@@ -124,16 +193,22 @@ export default function App() {
 
     const categoriaExiste = categorias.some(
       (categoria) =>
-        categoria.toLowerCase() === categoriaFormatada.toLowerCase()
+        categoria.displayName.toLowerCase() ===
+        categoriaFormatada.toLowerCase()
     );
 
     if (!categoriaExiste) {
       setCategorias((categoriasAtuais) => [
         ...categoriasAtuais,
-        categoriaFormatada,
+        {
+          id: categoriaFormatada,
+          displayName: categoriaFormatada,
+        },
       ]);
     }
   }
+
+  const nomesCategorias = categorias.map((categoria) => categoria.displayName);
 
   return (
     <NavigationContainer>
@@ -169,7 +244,7 @@ export default function App() {
             <GerenciarDespesa
               {...props}
               onSalvarTransacao={salvarTransacaoHandler}
-              categorias={categorias}
+              categorias={nomesCategorias}
               onAdicionarCategoria={adicionarCategoriaHandler}
             />
           )}
